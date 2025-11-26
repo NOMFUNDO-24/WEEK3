@@ -1,0 +1,181 @@
+🟦 1. index.html (COPY THIS)
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Task Management App</h1>
+
+    <div class="form-box">
+        <input id="taskName" type="text" placeholder="Task Name">
+        <input id="taskDescription" type="text" placeholder="Description">
+        <input id="taskDue" type="date">
+        <select id="taskPriority">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+        </select>
+
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <h2>Your Tasks</h2>
+    <div id="taskList"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
+---
+
+🟩 2. style.css (COPY THIS)
+
+body {
+    font-family: Arial;
+    background: #f4f4f4;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.form-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.form-box input,
+.form-box select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    background: #0077ff;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.task-card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+
+---
+
+🟨 3. script.js (COPY THIS)
+
+JavaScript handles adding & displaying tasks.
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function displayTasks() {
+    let taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    tasks.forEach((task, i) => {
+        taskList.innerHTML += `
+            <div class="task-card">
+                <h3>${task.name} (${task.priority})</h3>
+                <p>${task.description}</p>
+                <p>Due: ${task.due}</p>
+                <p>Status: ${task.completed ? "✔ Completed" : "Pending"}</p>
+
+                <button onclick="completeTask(${i})">Mark Complete</button>
+                <button onclick="deleteTask(${i})">Delete</button>
+            </div>
+        `;
+    });
+}
+
+function addTask() {
+    let name = document.getElementById("taskName").value;
+    let description = document.getElementById("taskDescription").value;
+    let due = document.getElementById("taskDue").value;
+    let priority = document.getElementById("taskPriority").value;
+
+    tasks.push({
+        name, description, due, priority,
+        completed: false
+    });
+
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    displayTasks();
+}
+
+function deleteTask(i) {
+    tasks.splice(i, 1);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    displayTasks();
+}
+
+function completeTask(i) {
+    tasks[i].completed = !tasks[i].completed;
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    displayTasks();
+}
+
+displayTasks();
+
+
+---
+
+🟥 4. backend/TaskManager.java (COPY THIS)
+
+This Java file simulates saving and loading tasks on a server.
+
+import java.util.ArrayList;
+
+public class TaskManager {
+    ArrayList<Task> tasks = new ArrayList<>();
+
+    // Add Task
+    public void addTask(String name, String description, String due, String priority) {
+        tasks.add(new Task(name, description, due, priority));
+    }
+
+    // List Tasks
+    public void listTasks() {
+        for (Task t : tasks) {
+            System.out.println(t);
+        }
+    }
+
+    // Task Class
+    class Task {
+        String name, description, due, priority;
+
+        Task(String name, String desc, String due, String priority) {
+            this.name = name;
+            this.description = desc;
+            this.due = due;
+            this.priority = priority;
+        }
+
+        public String toString() {
+            return name + " | " + description + " | " + due + " | " + priority;
+        }
+    }
+
+    public static void main(String[] args) {
+        TaskManager tm = new TaskManager();
+        tm.addTask("Finish POE", "Complete database section", "2025-11-21", "High");
+        tm.listTasks();
+    }
+}
